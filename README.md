@@ -42,6 +42,87 @@ read, stored or transmitted** — only measured.
 
 ---
 
+## Our two ideas (UbiComp HS2026, Assignment 3): Second Thought & Data Receipt
+
+The eye shows that *somebody is watching* and the miners show that *something
+is taken*. We built two features for the two problems we found most important
+when trying them out:
+
+1. *"The eye shows that I am tracked, but it leaves me with nothing to do, so I just keep typing."*
+2. *"It never says what went to whom or what for, so after a few pages it is decoration and I stop noticing it."*
+
+### Second Thought: a pause before you hand something over (`src/content/second-thought/`)
+
+When a **sensitive field** (name, e-mail, phone, birthday, address, gender,
+password, payment, ID, "connect account") gets focus on a **tracked page**,
+before anything is typed, a small card opens under the field. It says
+
+* what the field asks for, and **which companies track this page right now**
+  (from the extension's own detection);
+* **why that kind of data matters** to a tracker, in one sentence;
+* **what you can do instead** (a tip for that kind of data), plus buttons for
+  what the extension can really do: **Skip this field** (only offered when the
+  page does *not* mark the field as `required`/`aria-required`; it moves the
+  focus to the next field), **open the ad settings** of the biggest tracker
+  (Google, Meta, Amazon, Microsoft; otherwise the EU opt-out site
+  youronlinechoices.com), and **Not on this page** (silences it for the page).
+
+Typing into the field means "I have thought about it" and folds the card away.
+Each field gets the card once per page, and low-stakes fields (hobbies, other)
+never get one, so it stays rare. The card appears only where real tracking was
+measured; the *Mock tracker intensity* slider does not trigger it.
+
+### Data Receipt: the bill for what you paid with your data (`src/content/receipt/`)
+
+As soon as you have filled in a field on a tracked page, a till receipt prints
+in the top-left corner, one line at a time:
+
+* **YOU HANDED OVER**: every field you filled in (its label, kind and number of
+  characters) and the tracker requests the page sent **while that field had
+  focus** (*"→ while you typed: 6 requests to Google"*);
+* **WHO WAS WATCHING**: every tracker company on the page and its request count;
+* **WHAT THEY MAY USE IT FOR**: the companies grouped by what their trackers are
+  typically for, from each tracker domain's category in the tracker list
+  (*ad profile & targeting: Google, Criteo · recording what you do: Hotjar …*);
+* **EXTRAS, FREE OF CHARGE**: fingerprinting techniques and third-party cookies,
+  when detected;
+* a total (*"3 items → 9 companies · PAID WITH: YOUR DATA"*).
+
+Click the printer bar to fold the receipt away; **✕** tears it off for the page.
+"While you typed" means the requests happened *during* the entry, which is not
+proof that they carry it. The receipt says what was observed, nothing more.
+
+### How to turn them on
+
+Both are **on by default**. Click the Tracker Eye icon in the toolbar to open the
+panel. The switches **Second thought** and **Data receipt** sit below
+*Data miners*. The eye and the miners keep working alongside them, so every
+combination can be compared on the same page. Try them on Nimbus Market
+(`npm run study`, then <http://localhost:8137/signup.html>).
+
+### Privacy
+
+Neither feature reads what you type. Second Thought looks at the field's markup
+(kind, label, `required`) and position only; the receipt shows field labels,
+kinds and character counts that the extension already records, and the tracker
+counts from the background's per-tab memory (it asks with the existing
+`get-snapshot` message). Nothing is stored or sent anywhere, and everything is
+gone when the page is closed.
+
+### Files we added or changed
+
+| File | |
+|---|---|
+| `src/content/second-thought/second-thought.ts` | **added**: the card: when it shows, layout, Skip / ad settings / mute |
+| `src/content/second-thought/advice.ts` | **added**: the wording per kind of data, and the ad-settings links |
+| `src/content/receipt/receipt.ts` | **added**: the receipt: per-field attribution, layout, fold / tear off |
+| `src/shared/types.ts` | changed: two new switches in `Config` (`secondThought`, `receipt`, default on) |
+| `src/content/index.ts` | changed: creates both features and feeds them on every intensity update |
+| `src/popup/popup.html`, `src/popup/popup.ts` | changed: the two switches in the panel |
+| `README.md` | changed: this section, and the source layout below |
+
+---
+
 ## Table of contents
 
 1. [Deliverable 1 — Which extension to fork (recommendation)](#1--recommendation-which-open-source-base-to-use)
@@ -202,6 +283,11 @@ src/
     miners/
       miners.ts                 ▶ data miners: run in, mine the field, carry it off
       shirts.ts                 ▶ shirt colours + badge letter per tracker organisation
+    second-thought/
+      second-thought.ts         ▶ Second Thought: a card before a sensitive field, with options
+      advice.ts                 ▶ wording per kind of data + ad-settings links
+    receipt/
+      receipt.ts                ▶ Data Receipt: what you handed over, and who was watching
   popup/                        research/debug panel (HTML/CSS/TS)
 scripts/
   build.mjs                     esbuild bundler  →  dist/ (Firefox) + dist-chrome/ (Chrome)

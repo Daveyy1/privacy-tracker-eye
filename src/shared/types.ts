@@ -173,6 +173,17 @@ export interface Config {
    */
   miners: boolean;
   /**
+   * Second Thought (src/content/second-thought/): before the participant types
+   * into a sensitive field on a tracked page, a card says who tracks the page,
+   * why this kind of data matters, and offers what can be done instead.
+   */
+  secondThought: boolean;
+  /**
+   * Data Receipt (src/content/receipt/): a till receipt that prints, field by
+   * field, what was handed over on this page and which companies were watching.
+   */
+  receipt: boolean;
+  /**
    * Research override. When non-null, the eye ignores measured intensity and
    * uses this fixed value in [0, 1] — used to script experimental conditions.
    */
@@ -188,6 +199,8 @@ export const DEFAULT_CONFIG: Config = {
   skin: "neutral",
   inspection: true,
   miners: true,
+  secondThought: true,
+  receipt: true,
   intensityOverride: null,
   logging: false,
 };

@@ -9,6 +9,8 @@
 //   4. Watch the form fields the participant fills in, send the eye over to
 //      read along, and report the *kind* of each disclosure to the background.
 //   5. Send in the data miners, who carry what is typed out of the window.
+//   6. Second Thought: a card before a sensitive field, with things to do.
+//   7. Data Receipt: a running receipt of what was handed over, and to whom.
 
 import { SCORING } from "../shared/scoring-config";
 import {
@@ -19,9 +21,15 @@ import {
 import { EyeOverlay } from "./eye/overlay";
 import { FieldWatcher } from "./field-watcher";
 import { MinerCrew } from "./miners/miners";
+import { DataReceipt } from "./receipt/receipt";
+import { SecondThought } from "./second-thought/second-thought";
 
 const overlay = new EyeOverlay();
 const miners = new MinerCrew();
+const secondThought = new SecondThought();
+secondThought.install();
+const receipt = new DataReceipt();
+receipt.install();
 // The eye's flight and the miners are separate study conditions on one watcher.
 let flightOn = true;
 let minersOn = false;
@@ -99,6 +107,20 @@ browser.runtime.onMessage.addListener((message: Message) => {
   miners.setOrganizations(employers.length > 0 ? employers : forced ? [forced] : []);
 
   watcher.setEnabled(tracked && (flightOn || minersOn));
+
+  // Second Thought and the receipt have their own switches and do not depend
+  // on the eye. They follow the *measured* intensity, never the mock override:
+  // they name real companies, so they only appear where real tracking was seen.
+  const reallyTracked = message.result.intensity >= SCORING.bands.low;
+  secondThought.update(
+    config.secondThought,
+    reallyTracked,
+    employers,
+    message.result.counts.organizations,
+    message.result.intensity,
+  );
+  if (!config.secondThought) secondThought.destroy();
+  receipt.update(config.receipt, reallyTracked);
 });
 
 // Feed cursor movement to the eye (throttled to animation cadence by the eye).
